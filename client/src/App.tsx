@@ -1,55 +1,37 @@
-import { Box, Grid, GridItem} from '@chakra-ui/react';
-import { FaPhoneAlt } from 'react-icons/fa';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'; 
+import Home from './pages/Home';  
+import CrimeStats from './pages/CrimeStats' 
+import NotFound from './pages/NotFound'
+import CallStats from './pages/CallStats';
 
-import { useGet } from './hooks/useGet';
-import useCache from './hooks/useCache';
+import { apiUrl, useGet } from './hooks/useGet';
+import type { CallSummary } from './Types/Gettypes';
 
-import { StatCard } from './components/StatCard';
-import { TableItem } from './components/TableItem';
-import PieChart from "./components/PieChart";
-import CallDataGraph from './components/CallDataGraph';
+const EMPTY_CALL_SUMMARY: CallSummary = {
+  totalCall: 0,
+  len: [],
+  graphData: [],
+};
 
 const App = () => {
-  const url = 'http://localhost:8080/api';
-  const { data } = useGet(url);
-  const { callData } = data
-
-  const cachedData= useCache(callData);
-
-  const { totalCall, len, tableData, graphData }=cachedData
+  const { data: callSummary, isLoading, error, reload } = useGet(
+    apiUrl('calls/summary'),
+    EMPTY_CALL_SUMMARY,
+  );
 
   return (
-    <Box
-      bg="white"
-      color="black"
-      minH="100vh"
-      p={5}
-    >
-      <Grid templateColumns="repeat(4, 1fr)" gap={6} mb={5}>
-        <GridItem colSpan={4}>
-          <StatCard
-            icon={FaPhoneAlt}
-            label="Total call's"
-            value={totalCall}
-            color='black'
-          />
-        </GridItem>
-
-        {len.map((i, id) => (
-          <GridItem key={id} colSpan={1}>
-            <StatCard
-              icon={i.icon}
-              label={`Call Priority : ${i.name}`}
-              value={i.total}
-              color={i.color}
-            />
-          </GridItem>
-        ))}
-      </Grid>
-      <PieChart data={len} />
-      <CallDataGraph data={graphData} />
-      <TableItem tableData={tableData} />
-    </Box>
+    <Router>
+      <Routes>
+        <Route
+          path="/"
+          element={<Home isLoading={isLoading} error={error} reload={reload} />}
+        >
+          <Route index element={<CallStats data={callSummary} />} />
+          <Route path="CrimeStats" element={<CrimeStats />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Router>
   );
 };
 

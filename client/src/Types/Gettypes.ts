@@ -1,47 +1,89 @@
-type ServiceObj = {
-Census_Tracts:string;
-Community_Statistical_Areas:string;
-CouncilDistrict:string;
-Neighborhood:string;
-PoliceDistrict:string;
-PolicePost:string;
-SheriffDistricts: string
-VRIZones: null;
-ZIPCode: string;
-callDateTime: number;
-callKey: string;
-callNumber: string;
-description:string;
-district:string;
-incidentLocation:string;
-location: string;
-priority: string;
-recordId: number;
-}
-export type CallService=ServiceObj[]
+export type CallSummary = {
+  totalCall: number;
+  len: {
+    name: string;
+    total: number;
+  }[];
+  graphData: {
+    year: number;
+    High: number;
+    Medium: number;
+    Low: number;
+    'Non-Emergency': number;
+  }[];
+};
 
-type CrimeDataObj={
-Age: string
-CCNumber: string
-CrimeCode:string
-CrimeDateTime: number
-Description: string
-Ethnicity: string
-Gender: string
-GeoLocation: string
-Inside_Outside: string
-Latitude:string 
-Location:string
-Longitude: string
-Neighborhood:string
-New_District: string
-Old_District: string
-Post: string
-PremiseType: string
-Race: string
-RowID: number
-Total_Incidents:number
-Weapon:string
-}
+export type CallHistoryRow = {
+  callDateTime: number | string;
+  Neighborhood: string;
+  PoliceDistrict: string;
+  description: string;
+  priority: string;
+  location: string;
+  ZIPCode: string;
+};
 
-export type CrimeData=CrimeDataObj[]
+export type CallHistoryResponse = {
+  items: CallHistoryRow[];
+  total: number;
+  limit: number;
+  filters: {
+    columns: string[];
+    years: number[];
+    values: string[];
+  };
+};
+
+export type CrimeTableRecord = {
+  CCNumber: string;
+  CrimeDate: string;
+  CrimeDateTime: string;
+  Description: string;
+  Latitude: string | number;
+  Location: string;
+  Longitude: string | number;
+  Neighborhood: string;
+  [key: string]: string | number;
+};
+
+export type CrimePageResponse = {
+  items: CrimeTableRecord[];
+  total: number;
+  limit: number;
+};
+
+export type CrimeMapPoint = {
+  CCNumber: string;
+  CrimeDate: string;
+  CrimeDateTime: string;
+  Description: string;
+  Latitude: number;
+  Longitude: number;
+  Location: string;
+  Neighborhood: string;
+};
+
+export type CrimeHotspot = {
+  Latitude: number;
+  Longitude: number;
+  count: number;
+};
+
+export type CrimeMapResponse = {
+  items: CrimeMapPoint[];
+  hotspots: CrimeHotspot[];
+  total: number;
+  sampleLimit: number;
+  filters: {
+    crimeTypes: string[];
+    years: number[];
+  };
+};
+
+export type CallContextResponse = {
+  items: CallHistoryRow[];
+  total: number;
+  limit: number;
+  neighborhood: string;
+  date: string;
+};
